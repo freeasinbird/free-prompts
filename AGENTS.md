@@ -210,6 +210,15 @@ npm run check:payloads  # Check payloads alone
   budget (`CHATGPT_CAP` overrides it), and a 24,000-byte cap on
   `system/gemini/AGENTS.md`, past which Antigravity truncates a rule file.
   A core edit that pushes the Gemini payload over the cap fails lint.
+- **`scripts/check-commit-messages.sh`** runs in CI on a PR's own commits. Each
+  needs a subject that doesn't start lowercase or end with a period, is at
+  most 72 characters, and has no type prefix such as `feat:`, then a body
+  wrapped at 72. WIP, `fixup!`, `squash!`, and review-cleanup subjects fail,
+  and so does a merge commit in the branch. Before pushing, run
+  `bash scripts/check-commit-messages.sh origin/main HEAD`, with the PR's base
+  in place of `origin/main` for a stacked PR. The script and its fixtures,
+  `scripts/test-check-commit-messages.sh`, are copied unchanged from
+  free-skills, so change them there first.
 - **shellcheck** runs in CI. Run `shellcheck scripts/*.sh` before pushing
   script changes; install via your package manager, e.g. `brew install shellcheck`.
 - `node_modules/` is gitignored; `package-lock.json` is committed.
@@ -551,8 +560,10 @@ and lint and formatting are clean.
 <!-- agents-md:project:done-checks -->
 
 - The generic build and test expectation is conditional here: this prose
-  repository has no build step or automated test suite; use the checks below.
+  repository has no build step, and its only automated tests are the
+  commit-message checker's fixtures; use the checks below.
 - `npm run lint` clean (prettier + markdownlint)
+- `scripts/check-commit-messages.sh` passes from the PR's base to `HEAD`
 - Cross-cutting prompt edits applied to every affected tool, not just one
 - A changed payload reads correctly and the PR names which destination it
   syncs to
