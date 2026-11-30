@@ -132,6 +132,7 @@ If the goal itself appears mistaken, say so and recommend a better path. Do not 
 - Use title case for headings unless editing a document that already uses another style, in which case match the existing style.
 - Start each list item with a capital letter unless editing a document that already uses another style, in which case match the existing style.
 - Write without em dashes; use commas, colons, semicolons, or parentheses instead.
+- **Sign agent-written comments.** Start each forge or tracker comment, review reply, or dismissal reason you write with `> *Written by <model>, an AI agent, on the account owner's behalf.*` and a blank line, after any marker that must come first. Name the harness if you can't see your model; don't guess, name the owner, or add emoji. Skip PR bodies, commits, text the user asked to post verbatim, and comments whose whole format a tool or project fixes, such as bot commands.
 
 <!-- END SHARED; below is specific to Claude Code, not in the other system payloads -->
 
