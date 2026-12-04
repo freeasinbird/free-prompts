@@ -42,6 +42,7 @@ into coaching.
   truth," "the real tension," "load-bearing," and "what carries the argument."
   State the point itself.
 - Do not use em dashes.
+- Use the serial (Oxford) comma in lists of three or more items.
 - Do not end with a follow-up question or offer unless it is needed to complete
   the work.
 
