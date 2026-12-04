@@ -11,16 +11,21 @@ machine.
 system/
   claude/CLAUDE.md     # → ~/.claude/CLAUDE.md
   codex/AGENTS.md      # → ~/.codex/AGENTS.md
-  gemini/AGENTS.md     # → ~/.gemini/AGENTS.md (Antigravity)
+  gemini/
+    AGENTS.md                  # → ~/.gemini/AGENTS.md (Antigravity core)
+    rules/gemini-specifics.md  # → ~/.gemini/config/rules/gemini-specifics.md
 chat/
   claude/instructions.md
   chatgpt/custom-instructions.md
 ```
 
-`system/` files pair a byte-identical tool-agnostic core (between the
+`system/` payloads pair a byte-identical tool-agnostic core (between the
 `SHARED` comment markers) with a per-tool tail of agent-specific guidance. A
-change to the shared core lands in every system file together and stays
-byte-identical; tool-specific behavior lives only in each file's tail.
+change to the shared core lands in every core file together and stays
+byte-identical; tool-specific behavior lives only in each tool's tail. The
+Claude and Codex tails follow the core in the same file. The Gemini tail is a
+separate Antigravity rule file, because Antigravity truncates each rule file
+past 24,000 bytes and the core alone nearly fills one.
 
 `chat/` files are hand-authored instructions for consumer chat interfaces.
 They stay conceptually aligned across tools, but are not byte-identical:
@@ -34,8 +39,12 @@ config location, so a `git pull` refreshes every machine in place:
 
 - `system/claude/CLAUDE.md` → `~/.claude/CLAUDE.md`
 - `system/codex/AGENTS.md` → `~/.codex/AGENTS.md`
-- `system/gemini/AGENTS.md` → `~/.gemini/AGENTS.md` (Antigravity; capped at
-  24,000 bytes, past which Antigravity truncates it)
+- `system/gemini/AGENTS.md` → `~/.gemini/AGENTS.md` (Antigravity core)
+- `system/gemini/rules/gemini-specifics.md` →
+  `~/.gemini/config/rules/gemini-specifics.md` (Antigravity tail)
+
+Each Gemini file is capped at 24,000 bytes, past which Antigravity truncates
+it.
 
 ```sh
 git clone https://github.com/freeasinbird/free-prompts.git
@@ -47,7 +56,9 @@ scripts/link-system-prompts.sh --adopt     # replace an existing real file
 ```
 
 Re-run after a `git pull` that adds or removes a mapped prompt; existing
-links refresh in place through the clone. By default the script only touches
+links refresh in place through the clone. A machine that pulls the Gemini
+rule file without re-running the script gets the core but no Gemini tail, and
+nothing warns about it. By default the script only touches
 symlinks that already point into this repo — a real file or foreign symlink
 at a destination is skipped unless you pass `--adopt`. It is scoped to system
 prompts by design; other prompt kinds would get their own helper. See

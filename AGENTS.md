@@ -181,13 +181,17 @@ per agent tool:
 system/
   claude/CLAUDE.md     # → synced to ~/.claude/CLAUDE.md
   codex/AGENTS.md      # → synced to ~/.codex/AGENTS.md
-  gemini/AGENTS.md     # → synced to ~/.gemini/AGENTS.md
+  gemini/
+    AGENTS.md          # → synced to ~/.gemini/AGENTS.md (core)
+    rules/gemini-specifics.md
+                       # → synced to ~/.gemini/config/rules/gemini-specifics.md (tail)
 chat/
   claude/instructions.md
   chatgpt/custom-instructions.md
 ```
 
-- **Hand-author one real file per tool; don't generate payloads.** See
+- **Hand-author each payload file; don't generate payloads.** Each tool has
+  one file, except Gemini, whose tail is a separate rule file. See
   [Per-tool prompt authoring](#per-tool-prompt-authoring) for core and tail rules.
 - **Top-level scopes describe prompt kind.** `system/` holds local agent
   configs; `chat/` holds pasteable chat instructions. Add a sibling scope such
@@ -207,9 +211,12 @@ npm run check:payloads  # Check payloads alone
   **markdownlint-cli2** checks structure via `.markdownlint.jsonc`.
 - **`scripts/check-payloads.sh`**, included in lint and CI, requires identical
   system cores, no em dashes in any payload, a 1500-character ChatGPT
-  budget (`CHATGPT_CAP` overrides it), and a 24,000-byte cap on
-  `system/gemini/AGENTS.md`, past which Antigravity truncates a rule file.
-  A core edit that pushes the Gemini payload over the cap fails lint.
+  budget (`CHATGPT_CAP` overrides it), and a 24,000-byte cap on each file
+  under `system/gemini/`, past which Antigravity truncates a rule file. It
+  also requires `trigger: always_on` frontmatter on each
+  `system/gemini/rules/*.md`, since Antigravity silently discards a rule file
+  without a valid trigger. A core edit that pushes `system/gemini/AGENTS.md`
+  over the cap fails lint.
 - **`scripts/check-commit-messages.sh`** runs in CI on a PR's own commits. Each
   needs a subject that doesn't start lowercase or end with a period, is at
   most 72 characters, and has no type prefix such as `feat:`, then a body
@@ -263,7 +270,9 @@ npm run check:payloads  # Check payloads alone
 
 **Ship cross-cutting edits to every affected tool on one branch, in one PR.**
 System payloads pair a byte-identical core between SHARED markers with a
-per-tool tail. Most principles are tool-neutral and belong in the core; keep it
+per-tool tail. The Gemini tail lives in its own rule file,
+`system/gemini/rules/gemini-specifics.md`; the other tails follow the core in
+the same file. Most principles are tool-neutral and belong in the core; keep it
 identical by hand.
 Per-tool differences belong in the tails and change **wording and emphasis,
 not intent**.
@@ -278,12 +287,12 @@ not intent**.
 
 Per-tool tilts, from current vendor guidance (sources below):
 
-| Axis      | `claude/CLAUDE.md`                                                                   | `codex/AGENTS.md`                                                                                   | `gemini/AGENTS.md`                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Emphasis  | Bold and `IMPORTANT:` register; prefer normal phrasing over aggressive caps.         | Use the same restraint.                                                                             | Plain, direct statements; no caps, pressure, persuasion, or flattery.                                                       |
-| Structure | Group related rules with Markdown headers and bullets. XML tags are for API prompts. | Use plain hierarchical Markdown; avoid conflicts (closer configs take precedence).                  | Markdown only, in the core's heading and bullet style; no XML tags.                                                         |
-| Rationale | Explain why so Claude can generalize.                                                | State the rule and its check; trim narration.                                                       | No vendor guidance; state the rule, and keep a reason only where it sets the rule's limit.                                  |
-| Verbosity | Be concise but explanatory; prefer sections to dense paragraphs.                     | Favor action; be terser than Claude, cut preambles and scaffolding, and set explicit length limits. | Shortest tail, since the file is capped at 24,000 bytes; never repeat the core; ask explicitly for detail the output needs. |
+| Axis      | `claude/CLAUDE.md`                                                                   | `codex/AGENTS.md`                                                                                   | `gemini/rules/gemini-specifics.md`                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Emphasis  | Bold and `IMPORTANT:` register; prefer normal phrasing over aggressive caps.         | Use the same restraint.                                                                             | Plain, direct statements; no caps, pressure, persuasion, or flattery.                                                                   |
+| Structure | Group related rules with Markdown headers and bullets. XML tags are for API prompts. | Use plain hierarchical Markdown; avoid conflicts (closer configs take precedence).                  | Markdown only, in the core's heading and bullet style; no XML tags.                                                                     |
+| Rationale | Explain why so Claude can generalize.                                                | State the rule and its check; trim narration.                                                       | No vendor guidance; state the rule, and keep a reason only where it sets the rule's limit.                                              |
+| Verbosity | Be concise but explanatory; prefer sections to dense paragraphs.                     | Favor action; be terser than Claude, cut preambles and scaffolding, and set explicit length limits. | Shortest tail, per Google's guidance against redundant instructions; never repeat the core; ask explicitly for detail the output needs. |
 
 Procedure for a cross-cutting edit:
 

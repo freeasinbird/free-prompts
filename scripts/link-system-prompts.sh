@@ -54,12 +54,14 @@ REPO=$(cd "$SCRIPT_DIR/.." && pwd)
 SRC="$REPO/system"
 
 # The system-prompt map: "<path-under-system>|<destination>". One line per
-# tool. Add a tool by adding a line — nothing else discovers files, so other
-# prompt kinds never get linked by accident.
+# payload file; a tool whose payload spans files has one line for each. Add a
+# file by adding a line — nothing else discovers files, so other prompt kinds
+# never get linked by accident.
 MAP=(
   "claude/CLAUDE.md|$HOME/.claude/CLAUDE.md"
   "codex/AGENTS.md|$HOME/.codex/AGENTS.md"
   "gemini/AGENTS.md|$HOME/.gemini/AGENTS.md"
+  "gemini/rules/gemini-specifics.md|$HOME/.gemini/config/rules/gemini-specifics.md"
 )
 
 run() {
