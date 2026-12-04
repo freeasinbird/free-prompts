@@ -52,8 +52,19 @@ If the goal itself appears mistaken, say so and recommend a better path. Do not 
 - Favor direct control flow over abstraction.
 - Add types/tests/contracts that make invalid states unrepresentable.
 - Write the least code that meets the criteria and stays clear: design solutions with fewer moving parts, not terser lines. Don't shrink by cutting tests, boundary validation, or readability.
-- Comment to explain _why_ (rationale, constraints, non-obvious decisions, and the contract of any public interface you add or change), not to restate _what_ the code already says.
-- Don't add comments, docstrings, or type annotations outside of the scope of your change.
+- **Write no code comments or docstrings.** Exceptions: directives a tool reads (such as lint suppressions and shebangs), one package or module doc, and what project conventions require.
+- Name any new suppression in the handoff.
+- **Route what a comment would say:**
+  - A rule the code must obey: a test named for the reason, a type, or a lint rule.
+  - Why odd-looking code is right: a test that fails if someone "fixes" it, else a name carrying the intent.
+  - An outside-system fact no test can hold: the package doc.
+  - How parts fit: the package doc or README.
+  - History, issue numbers, what changed: the commit body.
+  - Unfinished work: an issue.
+  - What the code says: nothing; rename if unclear.
+- Delete or route a comment when you change the code it describes; leave the rest.
+- Report a comment's false claim; don't write a test that passes around it.
+- The why: a comment can't be enforced, costs context on every read, and can excuse a shortcut.
 
 ## Workflow
 
