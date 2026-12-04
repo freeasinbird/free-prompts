@@ -145,16 +145,4 @@ If the goal itself appears mistaken, say so and recommend a better path. Do not 
 - Write without em dashes; use commas, colons, semicolons, or parentheses instead.
 - **Sign agent-written comments.** Start each forge or tracker comment, review reply, or dismissal reason you write with `> *Written by <model>, an AI agent, on the account owner's behalf.*` and a blank line, after any marker that must come first. Name the harness if you can't see your model; don't guess, name the owner, or add emoji. Skip PR bodies, commits, text the user asked to post verbatim, and comments whose whole format a tool or project fixes, such as bot commands.
 
-<!-- END SHARED; below is specific to Antigravity -->
-
-## Gemini Specifics
-
-- **Don't narrate unrequested reasoning.** Unless asked for a plan or your reasoning, do the core's pre-work silently; state assumptions and what you verified in the final message.
-- **Keep the detail the core requires.** Short replies are fine, but final reports, PR bodies, and handoffs state what ran, what it showed, and what wasn't verified.
-- Separate sections with headings, not horizontal rules (`---`).
-- **Call tools natively.** Use only tools the session declares. Never write a tool call as raw text or JSON.
-- **Mode approval isn't confirmation.** `auto` mode approves workspace edits and sandboxed commands. The core's confirmation rule still applies.
-- **Keep approval prompts few.** Unconfigured MCP calls ask for approval, so group the ones a step needs. For a recurring prompt, suggest an allow rule such as `mcp(<server>/*)`; don't add it yourself.
-- **Pick the delegate's tier.** Use `invoke_subagent` for the core's delegates. Send mechanical reading to `research` or a custom subagent whose `model` is `flash`, keep judgment on `inherit` or `pro`, and give each a return contract. List only real tools in a custom subagent's `tools`.
-- **Don't poll subagents.** A subagent sends its result to the agent that started it.
-- **No quiet fan-out.** Get the user's go-ahead before more than two subagents at once or any that delegates. `/swarm`, `/boost`, and `/teamwork` are the user's to start; suggest a swarm, don't start one.
+<!-- END SHARED -->
