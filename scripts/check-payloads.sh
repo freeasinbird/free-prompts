@@ -5,8 +5,9 @@
 # Scope: PAYLOADS ONLY. These are the checks that would otherwise be re-run by
 # hand on every audit, so they live here instead of in a reviewer's memory:
 #
-#   1. Shared-core parity. The system/ payloads carry a byte-identical
-#      tool-agnostic core between the SHARED markers. An empty extraction is
+#   1. Shared-core parity. The system/ payloads outside a rules directory
+#      carry a byte-identical tool-agnostic core between the SHARED markers;
+#      a rules-directory file holds a tail only. An empty extraction is
 #      itself a failure: it means a file has no core, not that it matches.
 #   2. Self-referential style bans. Each payload bans em dashes for its own
 #      prose, so each payload must contain none.
@@ -15,8 +16,13 @@
 #      raised to 5000 on 2026-07-15, but the payload deliberately targets 1500
 #      so it stays portable. Override with CHATGPT_CAP to check another tier.
 #   4. Gemini byte cap. Antigravity truncates any rule file past 24,000 bytes,
-#      so an oversized system/gemini/AGENTS.md silently loses content.
-#      Antigravity has one limit, so there is no override.
+#      so every payload under system/gemini/ is capped on its own; an oversized
+#      file silently loses content. Antigravity has one limit, so there is no
+#      override.
+#   5. Gemini rule frontmatter. Antigravity silently discards a file in its
+#      rules directory unless YAML frontmatter opens the file and declares a
+#      trigger, so each system/gemini/rules/*.md must declare
+#      `trigger: always_on`.
 #
 # Exit status is the verdict, so this composes in CI and under `set -e`.
 #
@@ -122,11 +128,21 @@ if [ "${#PAYLOADS[@]}" -eq 0 ]; then
   exit 1
 fi
 
-# The shared-core family: every system/ payload carries the same core.
+# The shared-core family: every system/ payload outside a rules directory
+# carries the same core. A rules-directory file holds a per-tool tail only.
 CORE_FAMILY=()
+GEMINI_PAYLOADS=()
+GEMINI_RULES=()
 for f in "${PAYLOADS[@]}"; do
   case "$f" in
+  system/*/rules/*) ;;
   system/*) CORE_FAMILY+=("$f") ;;
+  esac
+  case "$f" in
+  system/gemini/rules/*) GEMINI_RULES+=("$f") ;;
+  esac
+  case "$f" in
+  system/gemini/*) GEMINI_PAYLOADS+=("$f") ;;
   esac
 done
 
@@ -136,7 +152,7 @@ if [ "${#CORE_FAMILY[@]}" -lt 2 ]; then
 fi
 
 # 1. Shared-core parity ------------------------------------------------------
-# The closing marker line differs per tool (each names its own tool), so the
+# The closing marker line differs per tool (most name their own tool), so the
 # extraction drops both marker lines and compares only the core body.
 #
 # Extracts land in files and are compared with `cmp`, never through a shell
@@ -233,21 +249,47 @@ fi
 # 4. Gemini byte cap ---------------------------------------------------------
 GEMINI=system/gemini/AGENTS.md
 GEMINI_CAP=24000
-if [ -f "$GEMINI" ]; then
-  if ! bytes=$(wc -c <"$GEMINI" | tr -d ' '); then
-    fail "could not measure $GEMINI"
+[ -f "$GEMINI" ] || fail "missing payload: $GEMINI"
+for f in "${GEMINI_PAYLOADS[@]}"; do
+  if ! bytes=$(wc -c <"$f" | tr -d ' '); then
+    fail "could not measure $f"
     bytes=""
   fi
   if ! is_positive_int "$bytes"; then
-    fail "could not measure $GEMINI (got '$bytes')"
+    fail "could not measure $f (got '$bytes')"
   elif [ "$bytes" -gt "$GEMINI_CAP" ]; then
-    fail "$GEMINI is $bytes bytes, over the $GEMINI_CAP cap (Antigravity truncates it)"
+    fail "$f is $bytes bytes, over the $GEMINI_CAP cap (Antigravity truncates it)"
   else
-    echo "ok: $GEMINI is $bytes/$GEMINI_CAP bytes ($((GEMINI_CAP - bytes)) spare)"
+    echo "ok: $f is $bytes/$GEMINI_CAP bytes ($((GEMINI_CAP - bytes)) spare)"
   fi
-else
-  fail "missing payload: $GEMINI"
-fi
+done
+
+# 5. Gemini rule frontmatter -------------------------------------------------
+frontmatter_verdict() {
+  awk '
+    NR == 1 { if ($0 != "---") { verdict = "unopened"; exit } next }
+    $0 == "---" { verdict = found ? "ok" : "no-trigger"; exit }
+    $0 == "trigger: always_on" { found = 1 }
+    END {
+      if (verdict == "") verdict = (NR == 0 ? "unopened" : "unclosed")
+      print verdict
+    }
+  ' "$1"
+}
+
+for f in "${GEMINI_RULES[@]}"; do
+  if ! verdict=$(frontmatter_verdict "$f"); then
+    fail "could not read the frontmatter of $f"
+    continue
+  fi
+  case "$verdict" in
+  ok) echo "ok: $f declares trigger: always_on" ;;
+  unopened) fail "$f does not open with YAML frontmatter (Antigravity discards it)" ;;
+  unclosed) fail "$f has unclosed YAML frontmatter (Antigravity discards it)" ;;
+  no-trigger) fail "$f frontmatter lacks trigger: always_on (Antigravity discards it)" ;;
+  *) fail "could not read the frontmatter of $f (got '$verdict')" ;;
+  esac
+done
 
 if [ "$failures" -ne 0 ]; then
   echo "payload checks failed ($failures)" >&2
