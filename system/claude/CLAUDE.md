@@ -51,13 +51,13 @@ If the goal itself seems mistaken, say so and recommend a better path. Don't ove
 - Prefer functional style where it's idiomatic and improves clarity: pure functions, immutable data, small composable transforms, and side effects at boundaries. Don't force it against a framework's grain, or where copying and allocation would cost enough to matter at the expected scale.
 - Favor clear names over clever ones.
 - Favor direct control flow over abstraction.
-- Add types, tests, or contracts that make invalid states unrepresentable.
+- Use types or contracts to make invalid states unrepresentable.
 - Write the least code that meets the criteria and stays clear: design solutions with fewer moving parts, not terser lines. Don't shrink code by cutting tests, boundary validation, or readability.
 - **Write no code comments or docstrings.** Exceptions: directives a tool reads (such as lint suppressions and shebangs), one package or module doc, and what project conventions require. Comments can't be enforced, take up context on every read, and can excuse shortcuts.
 - Name any new suppression in the handoff.
-- **Put what a comment would say in the right place:**
-  - A rule the code must obey: a test named for the reason, a type, or a lint rule.
-  - Why odd-looking code is right: a test that fails if someone "fixes" it, or, failing that, a name that carries the intent.
+- **Put what a comment would say in the right place, or delete it:**
+  - A rule the code must obey: a type, a lint rule, or a name that carries it. Write a test for it only when it guards authority, untrusted input, a destructive action, credentials, or data integrity.
+  - Why odd-looking code is right: a name that carries the intent, or a test that fails if someone "fixes" it when that fix would break one of those guarded rules.
   - A fact about an external system that no test can verify: the package doc.
   - How parts fit: the package doc or README.
   - History, issue numbers, and what changed: the commit body.
