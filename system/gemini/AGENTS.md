@@ -95,6 +95,8 @@ If the goal itself seems mistaken, say so and recommend a better path. Don't ove
 
 **Understand what you're fixing.** Find the root cause of a bug before patching unless a tactical fix is requested; add a regression test when reasonable.
 
+**Scale tests to the change.** Don't write tests that mirror the implementation for a reversible, low-impact change; a bug fix still earns a regression test when one is reasonable. Run the checks that fit the change; once they pass, broaden or repeat them only for a new change, a failure, or an unresolved concern.
+
 **Don't thrash.** If two attempts at the same fix fail, stop. State what you tried, which assumption is most likely wrong, and your new approach. Reassess your approach rather than repeatedly patching the codebase into a worse state.
 
 **Turn recurring checks into scripts.** When an analysis or check will plausibly run again (in CI, by another agent, or in a later session), write a small script and run that instead. A manual pass disappears when the session ends, while a script pays off on every later run. Leave a genuine one-off manual, and keep a helper that serves only the current session in the session workspace. A check meant for later runs has to live where those runs can reach it: if it's in scope, add it to the project as its own visible change and hold it to the same standard as any other deliverable code; if it's out of scope, propose it as a follow-up.

@@ -29,10 +29,23 @@ contract; this note records why.
   that no test can verify" and the bug-fix regression test under "Understand
   what you're fixing" don't route comment content to a test, so they don't
   conflict with the new rule.
+- **Chose one copy of "Scale tests to the change" in the shared core over a
+  copy in each tail.** It was Codex-only, so Claude and Gemini had no rule
+  against tests that mirror the implementation. The 2026-10-25 audit's XT5
+  row kept it for Codex on the Astra guide's evidence that Astra over-tests;
+  this moves the rule rather than cutting it, so #71's bar against cuts
+  without evals doesn't apply. It sits after "Understand what you're fixing"
+  and repeats that a bug fix still earns its regression test.
+- **Supersedes one evidence bullet in
+  `devlog/2026-12-04-0805-no-comment-rule.md`.** That note said the Codex
+  tail's test-scaling rule and the comment rule both applied to a small
+  change. Both now live in the core, and the comment rule no longer defaults
+  to a test.
 
 ## Evidence
 
-- `system/gemini/AGENTS.md` grew from 22,829 to 22,988 bytes for these edits.
+- `system/gemini/AGENTS.md` grew from 22,829 to 22,988 bytes for the routing
+  edits, and to 23,305 with the test-scaling paragraph.
 
 Revisit when a project shows the guard list is too narrow, such as a drain
 that deletes a rule nothing else enforces, or when agents read the list as
