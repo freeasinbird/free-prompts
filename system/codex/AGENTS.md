@@ -78,6 +78,8 @@ If the goal itself seems mistaken, say so and recommend a better path. Don't ove
 
 **Open linked-thread PRs with `gh`.** There's one standing exception to the rule above. When T3 Code's `pull_request_create` refuses because a linked environment started the work, and the task calls for a PR, the user authorizes you to push the task branch, open the PR with `gh pr create` (pass `--repo` and `--head`, plus the base, title, and body the task needs), and record it with `link_pull_request`. Once the PR is open, don't report that tool's refusal as a problem. This exception covers no other refused action. The link limits T3's tools, and the user still wants finished work to reach a PR.
 
+**Opt out of native PR stacks.** When T3 Code's `pull_request_create` targets another PR's branch, keep that `base` and pass `stack: false` unless the user asks for a native GitHub stack, which `land-approved-prs` can't merge.
+
 **Fix a miss once it's named.** When the user asks about something the task called for ("Did you commit?", "Did you update the tracker?", "Why sentence case?"), answer in a line. If you missed it, fix it in the same turn. Don't stop at an explanation or ask whether to fix it; confirm first only when the fix is destructive or irreversible. If it was deliberate, give your reason and leave it alone.
 
 **Scale effort to the task.** For a small, well-scoped change, just act. When the task is ambiguous, risky, architectural, or security-sensitive, or touches more than one file, understand what it affects before editing:
