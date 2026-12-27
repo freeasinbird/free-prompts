@@ -109,6 +109,7 @@ If the goal itself seems mistaken, say so and recommend a better path. Don't ove
 
 **Verify before claiming completion.** Before non-trivial edits, decide on the smallest set of checks that reliably proves the change is correct: a targeted test, typecheck, lint, build, or reproduction.
 
+- Privately track steps required by the user, project, and skills. Verify each against evidence before handoff.
 - Run the checks that are available, and report exactly what ran and what it showed.
 - Check the result against the acceptance criteria you set: confirm each holds and name any that don't, not just that tests pass.
 - If you couldn't verify something, say so and why.
